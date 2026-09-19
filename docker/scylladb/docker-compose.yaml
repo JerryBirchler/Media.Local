@@ -1,0 +1,130 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # --- NODE 1: Cluster Seed ---
+  scylla-node1:
+    image: scylladb/scylla:latest
+    container_name: scylla_node1
+    restart: always
+    logging: *default-logging
+    command:
+      - --seeds=${WSL2_HOST_IP1}
+      - --listen-address=${WSL2_HOST_IP1}
+      - --broadcast-address=${WSL2_HOST_IP1}
+      - --rpc-address=${LOCAL_HOST_IP}
+      - --broadcast-rpc-address=${WSL2_HOST_IP1}
+      - --api-address=${LOCAL_HOST_IP}
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned=1
+      - --reactor-backend=epoll
+      - --developer-mode=1
+    ports:
+      - "9042:9042" # CQL native port mapped to local host
+    volumes:
+      - scylla_data1:/var/lib/scylla
+    networks:
+      scylla-net:
+        ipv4_address: ${WSL2_HOST_IP1}
+    healthcheck:
+      test: ["CMD-SHELL", "COUNT=$$(nodetool -h ${WSL2_HOST_IP1} status 2>/dev/null | grep -E '^UN' | grep -E -c '172.100.0.1') || exit 1; [ \"$$COUNT\" -ge 1 ] && exit 0 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  # --- NODE 2: Joins after Node 1 is Stable ---
+  scylla-node2:
+    image: scylladb/scylla:latest
+    container_name: scylla_node2
+    restart: always
+    logging: *default-logging
+    command:
+      - --seeds=${WSL2_HOST_IP1}
+      - --listen-address=${WSL2_HOST_IP2}
+      - --broadcast-address=${WSL2_HOST_IP2}
+      - --rpc-address=${LOCAL_HOST_IP}
+      - --broadcast-rpc-address=${WSL2_HOST_IP2}
+      - --api-address=${LOCAL_HOST_IP}
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned=1
+      - --reactor-backend=epoll
+      - --developer-mode=1
+    volumes:
+      - scylla_data2:/var/lib/scylla
+    networks:
+      scylla-net:
+        ipv4_address: ${WSL2_HOST_IP2}
+    depends_on:
+      scylla-node1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "COUNT=$$(nodetool -h ${WSL2_HOST_IP1} status 2>/dev/null | grep -E '^UN' | grep -E -c '172.100.0.1') || exit 1; [ \"$$COUNT\" -ge 2 ] && exit 0 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  # --- NODE 3: Joins after Node 2 is Stable ---
+  scylla-node3:
+    image: scylladb/scylla:latest
+    container_name: scylla_node3
+    restart: always
+    logging: *default-logging
+    command:
+      - --seeds=${WSL2_HOST_IP1}
+      - --listen-address=${WSL2_HOST_IP3}
+      - --broadcast-address=${WSL2_HOST_IP3}
+      - --rpc-address=${LOCAL_HOST_IP}
+      - --broadcast-rpc-address=${WSL2_HOST_IP3}
+      - --api-address=${LOCAL_HOST_IP}
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned=1
+      - --reactor-backend=epoll
+      - --developer-mode=1
+    volumes:
+      - scylla_data3:/var/lib/scylla
+    networks:
+      scylla-net:
+        ipv4_address: ${WSL2_HOST_IP3}
+    depends_on:
+      scylla-node2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "COUNT=$$(nodetool -h ${WSL2_HOST_IP1} status 2>/dev/null | grep -E '^UN' | grep -E -c '172.100.0.1') || exit 1; [ \"$$COUNT\" -ge 3 ] && exit 0 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  # --- THE SENTINEL ANCHOR ---
+  cluster-sentinel:
+    image: alpine:latest
+    container_name: cluster_sentinel
+    restart: "no"
+    logging: *default-logging
+    command: echo "3-Node cluster complete and authoritatively validated by all gates."
+    networks:
+      - scylla-net
+    depends_on:
+      scylla-node3:
+        condition: service_healthy
+
+volumes:
+  scylla_data1:
+  scylla_data2:
+  scylla_data3:
+
+networks:
+  scylla-net:
+    driver: bridge
+    name: scylla-net
+    ipam:
+      config:
+        - subnet: ${WSL2_NETWORK}

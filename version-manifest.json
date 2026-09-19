@@ -1,0 +1,113 @@
+{
+    "$comment":  "Desired-state manifest, edited by hand. Set targetRef per repo to whatever branch/tag/commit you want regression-tested, then run Set-VersionManifest.ps1 to check every repo out to match. current* fields are informational -- what\u0027s actually on disk right now -- and get overwritten by the script after it applies targetRef, so you can see at a glance whether reality matches intent. buildNumber is a monotonic per-build counter (bumps on every dotnet build regardless of commit) -- informational only, not something to target directly; pin semanticVersion/commit/tag instead.",
+    "generatedAtUtc":  "2026-09-18T23:26:02.6532165Z",
+    "repositories":  [
+                         {
+                             "name":  "Media.Api",
+                             "path":  "D:\\projects\\Media.Api",
+                             "remote":  "https://github.com/JerryBirchler/Media.Api.git",
+                             "targetRef":  "master",
+                             "currentBranch":  "master",
+                             "currentCommit":  "ce0da4c",
+                             "currentCommitDateUtc":  "2026-09-17T23:03:43Z",
+                             "currentTag":  "v1.0.2.88",
+                             "hasFourNodeVersioning":  true,
+                             "currentSemanticVersion":  {
+                                                            "major":  1,
+                                                            "minor":  0,
+                                                            "bugfix":  2
+                                                        },
+                             "currentBuildNumber":  81,
+                             "currentVersionString":  "1.0.2.81"
+                         },
+                         {
+                             "name":  "Media.Worker",
+                             "path":  "D:\\projects\\Media.Worker",
+                             "remote":  "https://github.com/JerryBirchler/Media.Worker.git",
+                             "targetRef":  "master",
+                             "currentBranch":  "master",
+                             "currentCommit":  "adf1fe7",
+                             "currentCommitDateUtc":  "2026-09-18T23:02:50Z",
+                             "currentTag":  "v1.0",
+                             "hasFourNodeVersioning":  true,
+                             "currentSemanticVersion":  {
+                                                            "major":  1,
+                                                            "minor":  0,
+                                                            "bugfix":  0
+                                                        },
+                             "currentBuildNumber":  5,
+                             "currentVersionString":  "1.0.0.5"
+                         },
+                         {
+                             "name":  "Media.Common",
+                             "path":  "D:\\projects\\Media.Common",
+                             "remote":  "https://github.com/JerryBirchler/Media.Common",
+                             "targetRef":  "main",
+                             "currentBranch":  "main",
+                             "currentCommit":  "b8a4df7",
+                             "currentCommitDateUtc":  "2026-09-08T05:02:12.0000000+00:00",
+                             "currentTag":  null,
+                             "hasFourNodeVersioning":  false,
+                             "currentSemanticVersion":  null,
+                             "currentBuildNumber":  null,
+                             "currentVersionString":  null
+                         },
+                         {
+                             "name":  "Media.Database",
+                             "path":  "D:\\projects\\Media.Database",
+                             "remote":  "https://github.com/JerryBirchler/Media.Database",
+                             "targetRef":  "main",
+                             "currentBranch":  "main",
+                             "currentCommit":  "c605e60",
+                             "currentCommitDateUtc":  "2026-09-08T19:15:04.0000000+00:00",
+                             "currentTag":  null,
+                             "hasFourNodeVersioning":  false,
+                             "currentSemanticVersion":  null,
+                             "currentBuildNumber":  null,
+                             "currentVersionString":  null
+                         },
+                         {
+                             "name":  "Media.Schema",
+                             "path":  "D:\\projects\\Media.Schema",
+                             "remote":  "https://github.com/JerryBirchler/Media.Schema.git",
+                             "targetRef":  "main",
+                             "currentBranch":  "main",
+                             "currentCommit":  "a989b14",
+                             "currentCommitDateUtc":  "2026-09-16T06:38:59.0000000+00:00",
+                             "currentTag":  null,
+                             "hasFourNodeVersioning":  false,
+                             "currentSemanticVersion":  null,
+                             "currentBuildNumber":  null,
+                             "currentVersionString":  null
+                         },
+                         {
+                             "name":  "Media.Docker",
+                             "path":  "D:\\projects\\Media.Docker",
+                             "remote":  "https://github.com/JerryBirchler/Media.Docker.git",
+                             "targetRef":  "main",
+                             "currentBranch":  "main",
+                             "currentCommit":  "88bbfa2",
+                             "currentCommitDateUtc":  "2026-09-17T23:03:19.0000000+00:00",
+                             "currentTag":  null,
+                             "hasFourNodeVersioning":  false,
+                             "currentSemanticVersion":  null,
+                             "currentBuildNumber":  null,
+                             "currentVersionString":  null
+                         },
+                         {
+                             "name":  "Media.Local",
+                             "path":  "D:\\projects\\Media.Local",
+                             "remote":  null,
+                             "targetRef":  null,
+                             "currentBranch":  null,
+                             "currentCommit":  null,
+                             "currentCommitDateUtc":  null,
+                             "currentTag":  null,
+                             "hasFourNodeVersioning":  false,
+                             "currentSemanticVersion":  null,
+                             "currentBuildNumber":  null,
+                             "currentVersionString":  null,
+                             "note":  "No commits yet as of 2026-09-18"
+                         }
+                     ]
+}

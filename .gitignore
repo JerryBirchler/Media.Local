@@ -1,0 +1,16 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs/
+
+# Real secret dumps from Export-InfisicalSecrets.ps1 -- never commit actual values.
+/exports/
+
+# Runtime-generated data from local test runs -- not source, never committed.
+/logs/
+/data/
+
+# Build output
+bin/
+obj/

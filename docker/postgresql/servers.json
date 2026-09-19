@@ -1,0 +1,30 @@
+{
+  "Servers": {
+    "1": {
+	  "Name": "${PGADMIN_NAME}",
+      "Group": "${PGADMIN_GROUP}",
+      "Host": "${PGADMIN_HOST}",
+      "Port": ${POSTGRES_DB_PORT},
+      "MaintenanceDB": "postgres",
+      "Username": "${POSTGRES_USERNAME}",
+      "SSLMode": "prefer",
+      "connectNow": true,
+      "shared": false,
+      "SavePassword": true,
+      "PassFile": ".pgpass"
+    },
+    "2": {
+	  "Name": "Infisical",
+      "Group": "${PGADMIN_GROUP}",
+      "Host": "infisical-db-1",
+      "Port": ${INFISICAL_DB_PORT},
+      "MaintenanceDB": "${INFISICAL_DB_NAME}",
+      "Username": "${INFISICAL_DB_USER}",
+      "SSLMode": "prefer",
+      "connectNow": true,
+      "shared": false,
+      "SavePassword": true,
+      "PassFile": ".pgpass"
+    }
+  }
+}

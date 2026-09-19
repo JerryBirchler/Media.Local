@@ -1,0 +1,69 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # Applies pending Postgres migrations from Media.Schema, then exits. Not gated on
+  # postgres-sentinel via depends_on -- that sentinel lives in a different compose project
+  # (Scripts/postgresql), and depends_on can't reach across projects. Instead this retries its
+  # own connection until Postgres actually answers, which is the same guarantee in practice.
+  migrate-postgres:
+    image: migrate/migrate:latest
+    container_name: migrate_postgres
+    restart: "no"
+    logging: *default-logging
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until migrate -path=/migrations -database "postgres://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable" up; do
+          echo "Postgres not ready yet, retrying in 3s..."
+          sleep 3
+        done
+    volumes:
+      - ${MEDIA_SCHEMA_PATH}/postgres/migrations:/migrations:ro
+    networks:
+      - postgres-network
+
+  # Same idea for Scylla -- connects to the seed node on scylla-net. No auth configured on the
+  # scylla-node* services today (developer-mode, no authenticator env vars), so no
+  # username/password here either; add them if that ever changes.
+  migrate-scylla:
+    image: migrate/migrate:latest
+    container_name: migrate_scylla
+    restart: "no"
+    logging: *default-logging
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until migrate -path=/migrations -database "cassandra://${WSL2_HOST_IP1}:9042/media_organizer?consistency=QUORUM&protocol=4" up; do
+          echo "Scylla not ready yet, retrying in 3s..."
+          sleep 3
+        done
+    volumes:
+      - ${MEDIA_SCHEMA_PATH}/scylla/migrations:/migrations:ro
+    networks:
+      - scylla-net
+
+  # --- THE SENTINEL ANCHOR --- (same pattern as postgres-sentinel/cluster-sentinel/kafka-sentinel:
+  # a one-shot alpine echo gated on completion, not health -- migrate-postgres/migrate-scylla have
+  # no long-running healthcheck, they just run once and exit, so service_completed_successfully
+  # is the right condition rather than service_healthy.)
+  migrate-sentinel:
+    image: alpine:latest
+    container_name: migrate_sentinel
+    restart: "no"
+    logging: *default-logging
+    command: echo "Postgres and Scylla migrations applied."
+    depends_on:
+      migrate-postgres:
+        condition: service_completed_successfully
+      migrate-scylla:
+        condition: service_completed_successfully
+
+networks:
+  postgres-network:
+    external: true
+  scylla-net:
+    external: true

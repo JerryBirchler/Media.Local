@@ -1,0 +1,103 @@
+x-logging: &default-logging
+    driver: "json-file"
+    options:
+        max-size: "10m"
+        max-file: "5"
+
+services:
+    pgadmin4:
+        container_name: "pgadmin4"
+        image: "dpage/pgadmin4"
+        restart: always
+        logging: *default-logging
+        ports:
+            - "${LOCAL_HOST_IP}:${PGADMIN_PORT}:80"
+            - "${LOCAL_HOST_IP}:${PGADMIN_SSL}:433"
+        environment:
+            PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL}"
+            PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_DEFAULT_PASSWORD}"
+            PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+            PGPASS_FILE: '/pgadmin4/pgpass'
+        depends_on:
+            - postgres
+        networks:
+            - postgres-network            
+        volumes:
+            - pgadmin_data:/var/lib/pgadmin
+            - ./servers.json:/pgadmin4/servers.json:ro
+            - ./pgpass:/pgadmin4/pgpass:ro
+        # pgAdmin4 ships no documented health-check endpoint of its own, so this checks the one
+        # thing that actually matters for a sentinel gate: the web server is up and answering on
+        # its listen port. python3 is guaranteed present (pgAdmin4 is itself a Python/Flask app),
+        # so this doesn't depend on curl/wget being installed in the image the way the Kafka
+        # broker's healthcheck depends on bash's /dev/tcp.
+        healthcheck:
+            test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost/', timeout=3)\""]
+            interval: 5s
+            timeout: 5s
+            retries: 15
+            start_period: 15s
+
+    postgres:
+        container_name: "postgres"
+        image: "postgres:18-alpine"
+        restart: always
+        logging: *default-logging
+        ports:
+            - "${LOCAL_HOST_IP}:${POSTGRES_PORT}:5432"
+        environment:
+            POSTGRES_USER: "${POSTGRES_USERNAME}"
+            POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+        networks:
+            - postgres-network     
+        volumes:
+            - postgres_data:/var/lib/postgresql
+            - ./config:/etc/postgresql
+        # Instruct Postgres to read configuration from the custom folder
+        command: postgres -c config_file=/etc/postgresql/postgresql.conf -c hba_file=/etc/postgresql/pg_hba.conf
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USERNAME}"]
+            interval: 5s
+            timeout: 5s
+            retries: 15
+            start_period: 10s
+
+    # --- THE SENTINEL ANCHOR --- (see scylladb/docker-compose.yaml for the pattern this
+    # follows; named postgres_sentinel, not cluster_sentinel, so the two can run on the same
+    # host without a container-name collision. restart: "no" is deliberate -- this is a
+    # one-shot completion check, not a long-running process, so restart: always here would
+    # crash-loop it the instant it exits 0, same bug the scylla one had.)
+    postgres-sentinel:
+        image: alpine:latest
+        container_name: postgres_sentinel
+        restart: "no"
+        logging: *default-logging
+        command: echo "Postgres is up and healthy."
+        networks:
+            - postgres-network
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    # Same pattern as postgres-sentinel above, gated on pgadmin4's own healthcheck instead --
+    # previously nothing here confirmed pgAdmin itself ever came up cleanly, only Postgres.
+    pgadmin-sentinel:
+        image: alpine:latest
+        container_name: pgadmin_sentinel
+        restart: "no"
+        logging: *default-logging
+        command: echo "pgAdmin is up and healthy."
+        networks:
+            - postgres-network
+        depends_on:
+            pgadmin4:
+                condition: service_healthy
+
+networks:
+    postgres-network:
+        driver: bridge
+        name: postgres-network
+
+volumes:
+    postgres_data:
+    pgadmin_data:

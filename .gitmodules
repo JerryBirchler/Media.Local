@@ -1,0 +1,3 @@
+[submodule "Media.Schema"]
+	path = Media.Schema
+	url = https://github.com/JerryBirchler/Media.Schema.git

@@ -1,0 +1,62 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{950CC213-F780-4727-A76B-6CB6D67340AD}"
+	ProjectSection(SolutionItems) = preProject
+		scripts\Export-InfisicalSecrets.ps1 = scripts\Export-InfisicalSecrets.ps1
+		scripts\Import-InfisicalSecrets.ps1 = scripts\Import-InfisicalSecrets.ps1
+		scripts\Set-VersionManifest.ps1 = scripts\Set-VersionManifest.ps1
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{3EBEE01B-266D-4045-A8A3-83EA3CFFE1EC}"
+	ProjectSection(SolutionItems) = preProject
+		version-manifest.json = version-manifest.json
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{B46594F1-839B-483F-B4A9-FD64DF8F72DB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "kafka", "kafka", "{18D3D105-8D73-4EFE-BA45-523BAD3742F4}"
+	ProjectSection(SolutionItems) = preProject
+		docker\kafka\connectors\README.md = docker\kafka\connectors\README.md
+		docker\kafka\connectors\media-postgres-connector.template.json = docker\kafka\connectors\media-postgres-connector.template.json
+		docker\kafka\connectors\register-connector.sh = docker\kafka\connectors\register-connector.sh
+		docker\kafka\docker-compose.yml = docker\kafka\docker-compose.yml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "migrate", "migrate", "{1A77797F-33E9-4D20-B843-839FBD63C527}"
+	ProjectSection(SolutionItems) = preProject
+		docker\migrate\docker-compose.yml = docker\migrate\docker-compose.yml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "postgresql", "postgresql", "{779C5C42-E0A6-470B-B846-0A899568FEFF}"
+	ProjectSection(SolutionItems) = preProject
+		docker\postgresql\config\pg_hba.conf = docker\postgresql\config\pg_hba.conf
+		docker\postgresql\config\postgresql.conf = docker\postgresql\config\postgresql.conf
+		docker\postgresql\docker-compose.yml = docker\postgresql\docker-compose.yml
+		docker\postgresql\pgpass = docker\postgresql\pgpass
+		docker\postgresql\reset-pgadmin.sh = docker\postgresql\reset-pgadmin.sh
+		docker\postgresql\servers.json = docker\postgresql\servers.json
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scylladb", "scylladb", "{10E7C1E7-2327-4246-9BB9-5B6CAA080FAB}"
+	ProjectSection(SolutionItems) = preProject
+		docker\scylladb\docker-compose.yaml = docker\scylladb\docker-compose.yaml
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{18D3D105-8D73-4EFE-BA45-523BAD3742F4} = {B46594F1-839B-483F-B4A9-FD64DF8F72DB}
+		{1A77797F-33E9-4D20-B843-839FBD63C527} = {B46594F1-839B-483F-B4A9-FD64DF8F72DB}
+		{779C5C42-E0A6-470B-B846-0A899568FEFF} = {B46594F1-839B-483F-B4A9-FD64DF8F72DB}
+		{10E7C1E7-2327-4246-9BB9-5B6CAA080FAB} = {B46594F1-839B-483F-B4A9-FD64DF8F72DB}
+	EndGlobalSection
+EndGlobal

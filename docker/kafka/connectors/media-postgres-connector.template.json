@@ -1,0 +1,25 @@
+{
+  "name": "media-postgres-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "${EXTERNAL_HOST_IP}",
+    "database.port": "${POSTGRES_PORT}",
+    "database.user": "${POSTGRES_USERNAME}",
+    "database.password": "${POSTGRES_PASSWORD}",
+    "database.dbname": "${POSTGRES_DB}",
+    "topic.prefix": "cdc",
+    "plugin.name": "pgoutput",
+    "slot.name": "debezium_media_organizer",
+    "publication.autocreate.mode": "filtered",
+    "table.include.list": "public.Files,public.Groups,public.Persons,public.Registrations,public.SourceMachineRegistrations,public.WordFiles",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.delete.handling.mode": "rewrite",
+    "transforms.unwrap.add.fields": "source.ts_ms,op",
+    "tombstones.on.delete": "false",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false"
+  }
+}
