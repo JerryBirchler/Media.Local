@@ -1,0 +1,31 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# The document renderer (DOCKER-55, MEDIA-67): Gotenberg's Chromium route turns a run's Markdown form,
+# its values filled in, into the PDF the signer reads. Media.Api runs on Windows here, and WSL runs
+# mirrored networking: a port Docker publishes on 127.0.0.1 never reaches Windows, and one on 0.0.0.0
+# is open to the whole LAN. So it shares WSL's network and listens on 127.0.0.1 itself, which mirrored
+# networking hands to Windows' localhost -- the laptop alone.
+#
+# It never fetches anything: Chromium may load only the page Media.Api hands it (written under /tmp
+# by Gotenberg) and runs no JavaScript. On STUDIO the same image sits on an internal-only network
+# beside Media.Api instead, with no route out at all.
+#
+# Undo: docker compose down here, then docker image rm gotenberg/gotenberg:8.39.0-chromium.
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8.39.0-chromium
+    container_name: gotenberg
+    restart: unless-stopped
+    logging: *default-logging
+    command:
+      - gotenberg
+      - --api-bind-ip=127.0.0.1
+      - --chromium-allow-list=^file:///tmp/.*
+      - --chromium-disable-javascript=true
+      - --api-timeout=30s
+      - --log-level=info
+    network_mode: host
