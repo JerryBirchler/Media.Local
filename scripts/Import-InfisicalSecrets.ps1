@@ -22,7 +22,7 @@
     scripts. Omit both to fall back to an already-persisted CLI session instead.
 
 .EXAMPLE
-    .\Import-InfisicalSecrets.ps1 -Domain http://192.168.4.32:8088 -ProjectId 838fbf0f-4227-4524-afd6-db4235d49247 `
+    .\Import-InfisicalSecrets.ps1 -Domain http://192.168.8.32:8088 -ProjectId 838fbf0f-4227-4524-afd6-db4235d49247 `
         -Env local -InputPath .\secrets.local.json -ClientId <id> -ClientSecret <secret>
 #>
 param(

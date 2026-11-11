@@ -16,11 +16,11 @@ this repo -- there is no connector-specific substitution step:
 
 ```powershell
 .\Expand-Templates.ps1 -SourceDir .\Scripts -OutputDir .\Scripts.Resolved `
-    -Domain http://192.168.4.32:8088 -ProjectId <project-id> -Env dev
+    -Domain http://192.168.8.32:8088 -ProjectId <project-id> -Env dev
 
 curl -X POST -H "Content-Type: application/json" `
   --data "@Scripts.Resolved\kafka\connectors\media-postgres-connector.template.json" `
-  http://192.168.4.32:8083/connectors
+  http://192.168.8.32:8083/connectors
 ```
 
 To update an already-registered connector's config by hand (e.g. adding a table to

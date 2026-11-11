@@ -23,7 +23,7 @@
     instead.
 
 .EXAMPLE
-    .\Export-InfisicalSecrets.ps1 -Domain http://192.168.4.32:8088 -ProjectId 838fbf0f-4227-4524-afd6-db4235d49247 `
+    .\Export-InfisicalSecrets.ps1 -Domain http://192.168.8.32:8088 -ProjectId 838fbf0f-4227-4524-afd6-db4235d49247 `
         -Env local -OutputPath .\secrets.local.json -ClientId <id> -ClientSecret <secret>
 #>
 param(
