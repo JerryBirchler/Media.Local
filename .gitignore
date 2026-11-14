@@ -1,16 +1,33 @@
-﻿################################################################################
+################################################################################
 # This .gitignore file was automatically created by Microsoft(R) Visual Studio.
 ################################################################################
 
 /.vs/
 
-# Real secret dumps from Export-InfisicalSecrets.ps1 -- never commit actual values.
+# Real secret dumps from Export-InfisicalSecrets.ps1 and Merge-InfisicalOverrides.ps1 -- never
+# commit actual values. overrides/ is NOT listed here -- it holds small, non-secret override
+# definitions (paths, IPs), meant to be committed and reused.
 /exports/
+/imports/
 
 # Runtime-generated data from local test runs -- not source, never committed.
 /logs/
 /data/
 
+# Per-service docker-compose .env files -- local-only values (ports, throwaway passwords),
+# never committed; each service's docker-compose.yml documents what it expects.
+.env
+
+# Output of Expand-Templates.ps1 -- a full mirror of a template dir with every ${VAR} resolved
+# to a real secret value. Never commit this; the template source stays the source of truth.
+*.Resolved/
+
 # Build output
 bin/
 obj/
+
+# Expand-Templates.ps1 output: the docker/ tree with every ${VAR} replaced by a real Infisical
+# value. Real secrets in plain text -- generated on demand, never committed. Mirrors what
+# Media.Docker does with Scripts/ -> Scripts.Resolved/ on the host.
+/docker.Resolved/
+

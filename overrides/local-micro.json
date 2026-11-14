@@ -1,0 +1,9 @@
+{
+    "EXTERNAL_HOST_IP":  "10.0.4.32",
+    "VOICE_HOST_IP":  "10.0.4.32",
+    "MEDIA_SCHEMA_PATH":  "/mnt/d/projects/Media.Local/Media.Schema",
+    "API_LOG_FILE_PATH":  "D:\\projects\\Media.Local\\logs\\media-api\\Media.Api.log",
+    "WORKER_LOG_FILE_PATH":  "D:\\projects\\Media.Local\\logs\\media-worker\\Media.Worker.log",
+    "UPLOAD_DIRECTORY":  "D:\\projects\\Media.Local\\data\\uploads",
+    "THUMBNAIL_DIRECTORY":  "D:\\projects\\Media.Local\\data\\thumbnails"
+}

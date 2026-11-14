@@ -10,9 +10,16 @@ services:
     container_name: scylla-postgres-kafka
     restart: always
     logging: *default-logging
+    # Bind to LOCAL_HOST_IP (0.0.0.0), not EXTERNAL_HOST_IP -- inside WSL2 (no mirrored networking
+    # here), EXTERNAL_HOST_IP is the Windows host's real LAN IP, which doesn't exist as a bindable
+    # address inside the WSL2 network namespace ("cannot assign requested address"). Same pattern
+    # already used by postgresql/docker-compose.yml and scylladb/docker-compose.yaml: bind wide,
+    # let WSL2's auto-forwarding make 0.0.0.0-bound ports reachable via the real host IP from
+    # outside. KAFKA_ADVERTISED_LISTENERS below still advertises EXTERNAL_HOST_IP, since that's
+    # the address a real client (Media.Api) actually connects to.
     ports:
-      - "${EXTERNAL_HOST_IP}:9092:9092"   
-      - "${EXTERNAL_HOST_IP}:29092:29092" 
+      - "${LOCAL_HOST_IP}:9092:9092"
+      - "${LOCAL_HOST_IP}:29092:29092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: 'broker,controller'
@@ -80,6 +87,15 @@ services:
       CONFIG_STORAGE_TOPIC: 'media-connect-configs'
       OFFSET_STORAGE_TOPIC: 'media-connect-offsets'
       STATUS_STORAGE_TOPIC: 'media-connect-status'
+      # A flight recorder, not an archive (the user, 2026-11-13): the image also writes every line to
+      # /kafka/logs/connect-service.log, rolled hourly and never aged off -- when the broker went
+      # unreachable on 2026-11-08 that file grew ~34 GB a day until WSL's disk filled and Postgres
+      # could not start. Logging only to stdout leaves the json-file driver above (5 x 10m) as the
+      # one record: the last 50 MB, always. The entrypoint turns these into log4j.properties lines.
+      CONNECT_LOG4J_LOGGERS: 'INFO, stdout'
+      # Noise filter: the admin client logs every failed metadata fetch at INFO, many times a
+      # second, while the broker is away. Its warnings and errors still come through.
+      CONNECT_LOG4J_LOGGER_ORG_APACHE_KAFKA_CLIENTS_ADMIN: 'WARN'
       # REST API listens on 8083 by default; reachable at the host's address, port 8083, via host networking.
     depends_on:
       kafka:
@@ -110,7 +126,12 @@ services:
     network_mode: "host"
     volumes:
       - ./connectors/register-connector.sh:/register-connector.sh:ro
-      - ./connectors/media-postgres-connector.template.json:/connectors/media-postgres-connector.json:ro
+      # Docker Compose's own ${VAR} interpolation never touches bind-mounted file content (only
+      # the compose YAML's own text), so the checked-in *.template.json must be pre-resolved on
+      # the host via Expand-Templates.ps1 (see connectors/README.md) before this mount is valid --
+      # mounting the raw template here would ship literal unresolved "${VAR}" strings into the
+      # connector config.
+      - ./connectors.Resolved/media-postgres-connector.template.json:/connectors/media-postgres-connector.json:ro
     entrypoint: ["/bin/sh", "-c", "apk add --no-cache curl jq >/dev/null && sh /register-connector.sh"]
     depends_on:
       kafka-connect:
