@@ -31,3 +31,4 @@ obj/
 # Media.Docker does with Scripts/ -> Scripts.Resolved/ on the host.
 /docker.Resolved/
 
+deploy/logs/
