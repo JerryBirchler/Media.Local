@@ -162,6 +162,8 @@ stage_pin() {
     [ "$p" != "$w" ] || continue
     changed=1
     sed -i "s#media/$app:$p#media/$app:$w#g" "$DOCKER_REPO/$SCRIPT" "${ECO_FILES[@]/#/$DOCKER_REPO/$ECO_DIR/}"
+    # The web app's colophon shows the release's build, its last node (WEB-311): it follows the Api.
+    [ "$app" != api ] || sed -i "s#Release__Build: '[0-9]*'#Release__Build: '${w##*.}'#" "${ECO_FILES[@]/#/$DOCKER_REPO/$ECO_DIR/}"
     echo "media/$app: $p -> $w"
   done
   [ $changed = 1 ] || { echo "already pinned"; return; }
