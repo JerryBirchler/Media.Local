@@ -30,5 +30,3 @@ obj/
 # value. Real secrets in plain text -- generated on demand, never committed. Mirrors what
 # Media.Docker does with Scripts/ -> Scripts.Resolved/ on the host.
 /docker.Resolved/
-
-deploy/logs/

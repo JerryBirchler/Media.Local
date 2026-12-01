@@ -1,2 +1,0 @@
-# The pipeline runs in bash, on Linux runners too: LF always (LOCAL-6).
-deploy/** text eol=lf
