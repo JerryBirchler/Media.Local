@@ -67,6 +67,11 @@ deploy script, and migration style. A new machine is a new file plus its ecosyst
 1. **Where Woodpecker runs.** The micro is the likely machine. It already runs Plane, Infisical and the
    voice services, and its capacity for image builds hasn't been measured; the answer could be a second
    micro (the woodpecker-deploys notes).
+   Measured idle, 2026-11-30: 6 cores, load 1.3; 31 GiB memory, 11 used, 19 available; 841 GB of
+   1 TB disk free; 25 containers. The largest are speaker-id at 3.5 GiB, CDC at 1.2 GiB, kafka_connect at
+   1.0 GiB and Infisical at 0.9 GiB, and Plane's 8 containers use about 1.9 GiB together. Memory and disk
+   leave room for a Woodpecker server and agent. A web image build on 6 cores, while voice is in use, is
+   what still needs measuring.
 2. **How Woodpecker hears about a change.** The repos are on GitHub. A push-triggered pipeline needs
    GitHub to reach Woodpecker: a public URL, which means a Cloudflare tunnel, or polling. The draft
    avoids this: runs start by hand from Woodpecker's UI (`event: manual`).
@@ -74,7 +79,10 @@ deploy script, and migration style. A new machine is a new file plus its ecosyst
    The draft's pin step would commit with a story the run names.
 4. **The micro's Scylla migration record.** It reads 25, while 000026 and 000027 were applied by hand.
    Should it be set to 27, so a future `migrate` doesn't try them again? (Both are IF NOT EXISTS, so a
-   rerun would be harmless.)
+   rerun would be harmless.) The record is golang-migrate's one row (version, dirty), and all three
+   tables those migrations create are on the micro. The change is one batch:
+   `BEGIN BATCH INSERT INTO media_organizer.schema_migrations (version, dirty) VALUES (27, false);
+   DELETE FROM media_organizer.schema_migrations WHERE version = 25; APPLY BATCH;`
 5. **The QA machine** (T5820): its wired address, key and ecosystem. `targets/qa.env` waits, disabled.
 6. **Ledger and MEDIA-65.** Web-only deploys skip the ledger today, and the release story is written by
    hand. A `record` stage could file both.
